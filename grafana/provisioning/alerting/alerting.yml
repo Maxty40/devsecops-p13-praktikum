@@ -1,0 +1,16 @@
+# =============================================================
+# Grafana Unified Alerting (provisioning) — TODO
+# =============================================================
+# Tugas: buat minimal 1 contact point + notification policy + alert rule
+# (mis. untuk panel "Failed Logins / min"), lewat UI Grafana
+# (Alerting -> Contact points / Alert rules) atau lewat file ini.
+#
+# Penerima webhook yang sudah tersedia di stack:
+#   http://demo-app:8000/webhook/grafana
+# Notifikasi yang diterima bisa dilihat dengan:
+#   docker compose exec demo-app wget -qO- 127.0.0.1:8000/alerts
+#
+# Format provisioning:
+#   https://grafana.com/docs/grafana/latest/alerting/set-up/provision-alerting-resources/file-provisioning/
+# =============================================================
+apiVersion: 1

@@ -1,0 +1,132 @@
+=====================================================================
+ TODO PRAKTIKUM P13 - Security Monitoring & Observability
+ (ELK Stack + Prometheus + Grafana)
+=====================================================================
+Centang [x] setiap langkah yang sudah selesai.
+Stack di repo ini sudah bisa jalan; yang perlu dikerjakan adalah bagian
+bertanda TODO di bawah. Detail perintah ada di README.md.
+
+
+---------------------------------------------------------------------
+ A. PERSIAPAN (stack sudah siap, tinggal dijalankan)
+---------------------------------------------------------------------
+[ ] 1. Clone / fork repo ini
+[ ] 2. cp .env.example .env  -> ganti SEMUA nilai CHANGE_ME_...
+       (jangan commit file .env)
+[ ] 3. sudo sysctl -w vm.max_map_count=262144
+[ ] 4. docker compose up -d --build
+[ ] 5. docker compose ps  -> tunggu semua service "healthy"
+[ ] 6. set -a; . ./.env; set +a; ./scripts/kibana-setup.sh
+       (membuat data view security-logs-* di Kibana)
+[ ] 7. docker compose --profile attack run --rm attacker all 180
+       (simulasi traffic normal + serangan)
+
+Cek cepat:
+[ ] Prometheus  http://localhost:9090/targets  -> semua target UP
+[ ] Kibana      http://localhost:5601  -> Discover, data view "Security Logs"
+[ ] Grafana     http://localhost:3000  -> dashboard sudah ter-provision
+
+
+---------------------------------------------------------------------
+ B. TODO 1 - DASHBOARD GRAFANA (6 PANEL WAJIB)
+    File: grafana/dashboards/security.json  (atau buat di UI lalu export)
+---------------------------------------------------------------------
+[ ] 1. HTTP 5xx Error Rate        (Time series)
+[ ] 2. Failed Logins / min        (Stat + Alert)
+[ ] 3. Active Connections         (Gauge)
+[ ] 4. CPU Usage per Node         (Time series)
+[ ] 5. Disk Usage %               (Bar gauge)
+[ ] 6. Endpoint Latency P95       (Time series)
+[ ] Hapus panel teks "TODO: 6 panel wajib" setelah selesai
+
+Metrik yang tersedia (cek dulu di Prometheus -> Graph):
+  - http_requests_total{handler,method,status}      (demo-app)
+  - http_req_duration_seconds_bucket{handler,le}    (demo-app)
+  - auth_failed_total{service="ssh"|"webapp"}       (demo-app)
+  - nginx_connections_active                        (nginx-exporter)
+  - node_cpu_seconds_total, node_filesystem_*       (node-exporter)
+Petunjuk: gunakan rate(...), sum by (...), histogram_quantile(...).
+Cara export dari UI: Dashboard -> Share -> Export -> simpan ke file JSON.
+
+
+---------------------------------------------------------------------
+ C. TODO 2 - GRAFANA ALERTING + CONTACT POINT
+    File: grafana/provisioning/alerting/alerting.yml  (atau lewat UI)
+---------------------------------------------------------------------
+[ ] 1. Buat contact point (tipe webhook)
+       URL penerima yang tersedia: http://demo-app:8000/webhook/grafana
+[ ] 2. Atur notification policy ke contact point tersebut
+[ ] 3. Buat alert rule, mis. untuk panel "Failed Logins / min"
+[ ] 4. Contact point berstatus OK, notifikasi terkirim saat alert firing
+       Cek notifikasi yang diterima:
+       docker compose exec demo-app wget -qO- 127.0.0.1:8000/alerts
+
+
+---------------------------------------------------------------------
+ D. TODO 3 - KIBANA SIEM DETECTION RULE (MINIMAL 1)
+---------------------------------------------------------------------
+[ ] 1. Kibana -> Security -> Rules -> Detection rules -> Create new rule
+[ ] 2. Index pattern: security-logs-*
+[ ] 3. Gunakan tag keamanan dari Logstash di query, contoh tag:
+       ssh_brute_force_candidate, web_login_failed, http_unauthorized,
+       http_5xx_error, scanner_detected, suspicious_path, rate_limited
+[ ] 4. Jalankan ulang simulasi serangan -> pastikan rule menghasilkan alert
+[ ] 5. Cek Security -> Alerts dan Security -> Overview
+
+
+---------------------------------------------------------------------
+ E. TODO 4 - ALERT PROMETHEUS FIRING (MINIMAL 2)
+    Rule sudah ada di prometheus/rules/security_rules.yml
+---------------------------------------------------------------------
+[ ] 1. Jalankan simulasi serangan (langkah A.7)
+[ ] 2. http://localhost:9090/alerts -> minimal 2 alert berstatus FIRING
+[ ] 3. Notifikasi Alertmanager sampai ke webhook (cek /alerts seperti C.4)
+
+
+---------------------------------------------------------------------
+ F. TODO 5 - SCREENSHOT BUKTI (ambil dari stack kelompok sendiri)
+---------------------------------------------------------------------
+[ ] Index Elasticsearch security-logs-* berisi >= 100 dokumen
+[ ] Kibana SIEM overview + minimal 1 detection rule
+[ ] Prometheus targets semua UP
+[ ] Dashboard Grafana dengan 6 panel wajib
+[ ] Minimal 2 alert firing + notifikasi di contact point
+[ ] (Bonus) GitHub Actions run sukses
+
+
+---------------------------------------------------------------------
+ G. TODO 6 - LAPORAN & VIDEO
+---------------------------------------------------------------------
+[ ] Laporan PDF (maks. 5 halaman):
+      - arsitektur stack
+      - langkah pengerjaan
+      - kendala yang dihadapi + solusinya
+      - analisis minimal 1 security event (mis. SSH brute force:
+        sumber IP, jumlah percobaan, waktu, deteksi, rekomendasi)
+[ ] Video demo 3-5 menit
+[ ] Link repository kelompok
+
+
+---------------------------------------------------------------------
+ H. BONUS (+10) - CI/CD GITHUB ACTIONS
+    File: .github/workflows/deploy-monitoring.yml
+---------------------------------------------------------------------
+[ ] 1. Fork repo ini ke akun sendiri / kelompok
+[ ] 2. Push -> workflow "Deploy with Security Monitoring" berjalan
+[ ] 3. (Opsional) Buat detection rule lewat API di scripts/kibana-setup.sh,
+       lalu aktifkan cek rule yang masih dikomentari di langkah
+       "Configure Kibana SIEM (data view)"
+[ ] 4. Workflow berstatus sukses (hijau) -> screenshot
+
+
+---------------------------------------------------------------------
+ TROUBLESHOOTING SINGKAT
+---------------------------------------------------------------------
+- Elasticsearch gagal start      -> cek vm.max_map_count (langkah A.3)
+- WSL kehabisan memori           -> tutup aplikasi lain / atur .wslconfig
+                                    (stack butuh +-5 GB RAM untuk WSL)
+- Data tidak muncul di Kibana    -> perbesar rentang waktu (Last 1 hour)
+                                    dan jalankan ulang simulasi serangan
+- Panel Grafana "No data"        -> cek nama metrik di Prometheus -> Graph
+- Log container                  -> docker compose logs -f <service>
+=====================================================================
