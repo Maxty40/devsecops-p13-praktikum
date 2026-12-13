@@ -1,0 +1,10 @@
+apiVersion: 1
+contactPoints:
+    - orgId: 1
+      name: demo-app-webhook
+      receivers:
+        - uid: cd92ee05-422f-499e-b4cf-44091e5f5cab
+          type: webhook
+          settings:
+            url: http://demo-app:8000/webhook/grafana
+          disableResolveMessage: false
