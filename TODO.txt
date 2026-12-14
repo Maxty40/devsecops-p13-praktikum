@@ -10,34 +10,34 @@ bertanda TODO di bawah. Detail perintah ada di README.md.
 ---------------------------------------------------------------------
  A. PERSIAPAN (stack sudah siap, tinggal dijalankan)
 ---------------------------------------------------------------------
-[ ] 1. Clone / fork repo ini
-[ ] 2. cp .env.example .env  -> ganti SEMUA nilai CHANGE_ME_...
+[x] 1. Clone / fork repo ini
+[x] 2. cp .env.example .env  -> ganti SEMUA nilai CHANGE_ME_...
        (jangan commit file .env)
-[ ] 3. sudo sysctl -w vm.max_map_count=262144
-[ ] 4. docker compose up -d --build
-[ ] 5. docker compose ps  -> tunggu semua service "healthy"
-[ ] 6. set -a; . ./.env; set +a; ./scripts/kibana-setup.sh
+[x] 3. sudo sysctl -w vm.max_map_count=262144
+[x] 4. docker compose up -d --build
+[x] 5. docker compose ps  -> tunggu semua service "healthy"
+[x] 6. set -a; . ./.env; set +a; ./scripts/kibana-setup.sh
        (membuat data view security-logs-* di Kibana)
-[ ] 7. docker compose --profile attack run --rm attacker all 180
+[x] 7. docker compose --profile attack run --rm attacker all 180
        (simulasi traffic normal + serangan)
 
 Cek cepat:
-[ ] Prometheus  http://localhost:9090/targets  -> semua target UP
-[ ] Kibana      http://localhost:5601  -> Discover, data view "Security Logs"
-[ ] Grafana     http://localhost:3000  -> dashboard sudah ter-provision
+[x] Prometheus  http://localhost:9090/targets  -> semua target UP
+[x] Kibana      http://localhost:5601  -> Discover, data view "Security Logs"
+[x] Grafana     http://localhost:3000  -> dashboard sudah ter-provision
 
 
 ---------------------------------------------------------------------
  B. TODO 1 - DASHBOARD GRAFANA (6 PANEL WAJIB)
-    File: grafana/dashboards/security.json  (atau buat di UI lalu export)
+    File: grafana/dashboards/security.json  (atau buat di UI lalu export) [**DONE**]
 ---------------------------------------------------------------------
-[ ] 1. HTTP 5xx Error Rate        (Time series)
-[ ] 2. Failed Logins / min        (Stat + Alert)
-[ ] 3. Active Connections         (Gauge)
-[ ] 4. CPU Usage per Node         (Time series)
-[ ] 5. Disk Usage %               (Bar gauge)
-[ ] 6. Endpoint Latency P95       (Time series)
-[ ] Hapus panel teks "TODO: 6 panel wajib" setelah selesai
+[max_map_count] 1. HTTP 5xx Error Rate        (Time series)
+[x] 2. Failed Logins / min        (Stat + Alert)
+[x] 3. Active Connections         (Gauge)
+[x] 4. CPU Usage per Node         (Time series)
+[x] 5. Disk Usage %               (Bar gauge)
+[x] 6. Endpoint Latency P95       (Time series)
+[x] Hapus panel teks "TODO: 6 panel wajib" setelah selesai
 
 Metrik yang tersedia (cek dulu di Prometheus -> Graph):
   - http_requests_total{handler,method,status}      (demo-app)
